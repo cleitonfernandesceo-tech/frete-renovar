@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Renovar Tech - Calculadora de Frete</title>
+  <meta name="description" content="Calcule o frete para envio de equipamentos de áudio premium. Renovar Tech - Assistência especializada JBL, Bose, Bang & Olufsen, Harman Kardon.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --preto: #1a1a1a;
+      --amarelo: #FFD600;
+      --vermelho: #E53935;
+      --branco: #ffffff;
+      --cinza-claro: #f5f5f5;
+      --cinza-medio: #e0e0e0;
+      --cinza-escuro: #666666;
+      --fonte-titulo: 'Oswald', sans-serif;
+      --fonte-texto: 'Fraunces', serif;
+    }
+    body { font-family: var(--fonte-texto); background: var(--branco); color: var(--preto); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+    .container { max-width: 720px; margin: 0 auto; padding: 24px 16px; width: 100%; flex: 1; }
+    header { text-align: center; margin-bottom: 32px; padding-top: 16px; }
+    .logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--preto); }
+    .logo svg { width: 48px; height: 48px; }
+    .logo-texto { font-family: var(--fonte-titulo); font-size: 1.8rem; font-weight: 700; letter-spacing: 0.5px; }
+    .logo-texto span { color: var(--amarelo); }
+    h1 { font-family: var(--fonte-titulo); font-size: 2rem; font-weight: 600; margin-bottom: 8px; color: var(--preto); }
+    .subtitulo { color: var(--cinza-escuro); font-size: 1.1rem; margin-bottom: 24px; }
+    .card { background: var(--branco); border: 1px solid var(--cinza-medio); border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .card h2 { font-family: var(--fonte-titulo); font-size: 1.3rem; font-weight: 600; margin-bottom: 20px; color: var(--preto); }
+    .campo { margin-bottom: 16px; }
+    .campo label { display: block; font-family: var(--fonte-titulo); font-size: 0.95rem; font-weight: 500; margin-bottom: 6px; color: var(--preto); }
+    .campo input, .campo select { width: 100%; padding: 12px 14px; border: 1px solid var(--cinza-medio); border-radius: 8px; font-family: var(--fonte-texto); font-size: 1rem; background: var(--branco); color: var(--preto); transition: border-color 0.2s, box-shadow 0.2s; }
+    .campo input:focus, .campo select:focus { outline: none; border-color: var(--amarelo); box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.2); }
+    .campo input::placeholder { color: var(--cinza-escuro); }
+    .linha-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn { width: 100%; padding: 14px 24px; background: var(--preto); color: var(--branco); border: none; border-radius: 8px; font-family: var(--fonte-titulo); font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+    .btn:hover { background: #2d2d2d; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { background: var(--cinza-medio); color: var(--cinza-escuro); cursor: not-allowed; }
+    .btn-amarelo { background: var(--amarelo); color: var(--preto); }
+    .btn-amarelo:hover { background: #e6c200; }
+    .resultado { display: none; margin-top: 24px; padding: 20px; background: var(--cinza-claro); border-radius: 10px; border-left: 4px solid var(--amarelo); }
+    .resultado.visivel { display: block; animation: slideDown 0.3s ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    .resultado h3 { font-family: var(--fonte-titulo); font-size: 1.2rem; margin-bottom: 16px; color: var(--preto); }
+    .resultado-linha { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cinza-medio); }
+    .resultado-linha:last-of-type { border-bottom: none; }
+    .resultado-label { color: var(--cinza-escuro); }
+    .resultado-valor { font-family: var(--fonte-titulo); font-size: 1.15rem; font-weight: 600; color: var(--preto); }
+    .resultado-detalhes { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--cinza-medio); font-size: 0.9rem; color: var(--cinza-escuro); }
+    .erro { display: none; background: #fff3f3; border: 1px solid #ffcccc; border-radius: 8px; padding: 16px; margin-top: 16px; color: var(--vermelho); }
+    .erro.visivel { display: block; }
+    .modelos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+    .modelo-btn { padding: 10px 12px; background: var(--branco); border: 1px solid var(--cinza-medio); border-radius: 8px; font-family: var(--fonte-texto); font-size: 0.85rem; cursor: pointer; text-align: left; transition: border-color 0.2s, background 0.2s; }
+    .modelo-btn:hover { border-color: var(--amarelo); background: #fffef5; }
+    .modelo-btn.selecionado { border-color: var(--amarelo); background: #fffef5; box-shadow: 0 0 0 2px rgba(255, 214, 0, 0.2); }
+    footer { text-align: center; padding: 24px 16px; color: var(--cinza-escuro); font-size: 0.85rem; border-top: 1px solid var(--cinza-medio); margin-top: auto; }
+    .visualmente-escondido { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 480px) { .linha-dupla { grid-template-columns: 1fr; } h1 { font-size: 1.6rem; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="#" class="logo" aria-label="Renovar Tech - Início">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="100" cy="100" r="95" fill="#1a1a1a"/>
+          <text x="100" y="118" font-family="Oswald, sans-serif" font-size="72" font-weight="700" fill="#FFD600" text-anchor="middle">R</text>
+          <circle cx="100" cy="100" r="95" fill="none" stroke="#FFD600" stroke-width="3"/>
+        </svg>
+        <span class="logo-texto">Renovar <span>Tech</span></span>
+      </a>
+      <h1>Calculadora de Frete</h1>
+      <p class="subtitulo">Envie seu equipamento de áudio premium com segurança e transparência</p>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="titulo-calculo">
+        <h2 id="titulo-calculo">Calcular frete</h2>
+
+        <div class="campo">
+          <label for="cep-destino">CEP de destino <span aria-hidden="true">*</span></label>
+          <input type="text" id="cep-destino" name="cep-destino" placeholder="Ex: 30140-000" maxlength="9" autocomplete="postal-code" aria-required="true" aria-describedby="cep-ajuda">
+          <span id="cep-ajuda" class="visualmente-escondido">Digite o CEP de 8 dígitos, com ou sem hífen</span>
+        </div>
+
+        <div class="campo">
+          <label for="modelo">Modelo do equipamento <span aria-hidden="true">*</span></label>
+          <select id="modelo" name="modelo" aria-required="true">
+            <option value="">Selecione o modelo</option>
+            <optgroup label="JBL">
+              <option value="JBL Boombox 2/3">JBL Boombox 2/3</option>
+              <option value="JBL Boombox 1">JBL Boombox 1</option>
+              <option value="JBL Xtreme 3/4">JBL Xtreme 3/4</option>
+              <option value="JBL Xtreme 1/2">JBL Xtreme 1/2</option>
+              <option value="JBL Charge 5">JBL Charge 5</option>
+              <option value="JBL Charge 4">JBL Charge 4</option>
+              <option value="JBL Flip 6">JBL Flip 6</option>
+              <option value="JBL Flip 5">JBL Flip 5</option>
+            </optgroup>
+            <optgroup label="Bose">
+              <option value="Bose SoundLink Revolve+">Bose SoundLink Revolve+</option>
+              <option value="Bose SoundLink Revolve">Bose SoundLink Revolve</option>
+              <option value="Bose SoundLink Flex">Bose SoundLink Flex</option>
+            </optgroup>
+            <optgroup label="Bang & Olufsen">
+              <option value="Bang & Olufsen Beosound A1">Bang & Olufsen Beosound A1</option>
+            </optgroup>
+            <optgroup label="Harman Kardon">
+              <option value="Harman Kardon Onyx Studio 6/7/8">Harman Kardon Onyx Studio 6/7/8</option>
+            </optgroup>
+            <optgroup label="Genéricos">
+              <option value="Generico Pequeno">Genérico Pequeno</option>
+              <option value="Generico Medio" selected>Genérico Médio</option>
+              <option value="Generico Grande">Genérico Grande</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label>Dimensões e peso (preenchidos automaticamente pelo modelo)</label>
+          <div class="linha-dupla">
+            <div class="campo" style="margin-bottom: 0;">
+              <label for="peso-real">Peso real (kg)</label>
+              <input type="number" id="peso-real" name="peso-real" step="0.01" min="0.01" placeholder="Ex: 5.9" readonly aria-describedby="peso-ajuda">
+            </div>
+            <div class="campo" style="margin-bottom: 0;">
+              <label for="peso-cubico">Peso cúbico (kg)</label>
+              <input type="number" id="peso-cubico" name="peso-cubico" step="0.01" min="0.01" placeholder="Ex: 4.2" readonly aria-describedby="peso-ajuda">
+            </div>
+          </div>
+          <div class="linha-dupla" style="margin-top: 10px;">
+            <div class="campo" style="margin-bottom: 0;">
+              <label for="peso-cobravel">Peso cobrável (kg)</label>
+              <input type="number" id="peso-cobravel" name="peso-cobravel" step="0.01" min="0.01" placeholder="Ex: 5.9" readonly aria-describedby="peso-ajuda">
+            </div>
+            <div class="campo" style="margin-bottom: 0;">
+              <label for="valor-declarado">Valor declarado (R$)</label>
+              <input type="number" id="valor-declarado" name="valor-declarado" step="0.01" min="0" placeholder="Ex: 2000" aria-describedby="valor-ajuda">
+            </div>
+          </div>
+          <span id="peso-ajuda" class="visualmente-escondido">Calculado automaticamente com base no modelo selecionado</span>
+          <span id="valor-ajuda" class="visualmente-escondido">Valor do equipamento para seguro, opcional</span>
+        </div>
+
+        <button type="button" id="btn-calcular" class="btn btn-amarelo">Calcular frete</button>
+
+        <div id="erro" class="erro" role="alert" aria-live="polite"></div>
+
+        <div id="resultado" class="resultado" role="region" aria-label="Resultado do cálculo de frete" aria-live="polite">
+          <h3>Opções de envio</h3>
+
+          <div class="resultado-linha">
+            <span class="resultado-label">Coleta na loja (você traz)</span>
+            <span class="resultado-valor" id="valor-coleta">—</span>
+          </div>
+          <div class="resultado-linha">
+            <span class="resultado-label">Coleta + Entrega (buscamos e devolvemos)</span>
+            <span class="resultado-valor" id="valor-coleta-entrega">—</span>
+          </div>
+
+          <div class="resultado-detalhes">
+            <p><strong>CEP destino:</strong> <span id="detalhe-cep">—</span></p>
+            <p><strong>Distância aproximada:</strong> <span id="detalhe-distancia">—</span></p>
+            <p><strong>Peso cobrável:</strong> <span id="detalhe-peso">—</span> kg</p>
+            <p><strong>Origem:</strong> Renovar Tech, Belo Horizonte (CEP 30140-000)</p>
+          </div>
+
+          <p style="margin-top: 16px; font-size: 0.85rem; color: var(--cinza-escuro);">
+            <strong>Observação:</strong> Valores para coleta/entrega via motoboy em até 20 km da loja.
+            Para envio nacional (Correios/transportadoras), use a calculadora completa no CRM.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="titulo-info">
+        <h2 id="titulo-info">Como funciona</h2>
+        <ul style="padding-left: 20px; color: var(--cinza-escuro); line-height: 2;">
+          <li>Digite o CEP de destino e escolha o modelo do equipamento</li>
+          <li>O sistema calcula a distância e o peso cobrável (maior entre real e cúbico)</li>
+          <li>Valores baseados na tabela oficial da Renovar Tech (até 20 km)</li>
+          <li>Sem CEP não há valor — a regra de ouro da casa</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>Renovar Tech — Assistência especializada em áudio premium</p>
+      <p>JBL, Bose, Bang &amp; Olufsen, Harman Kardon | Belo Horizonte/MG</p>
+      <p style="margin-top: 8px;">Seg–Sex 9h–18h | Sáb 8h–12h | Fecha domingo e feriado</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

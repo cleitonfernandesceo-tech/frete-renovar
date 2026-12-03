@@ -1,0 +1,20 @@
+{
+  "name": "frete-renovar",
+  "version": "1.0.0",
+  "description": "App de frete para Renovar Tech - calculo de envio de equipamentos de audio premium",
+  "type": "module",
+  "scripts": {
+    "test": "node src/frete-calculator.test.js",
+    "lint": "eslint src/",
+    "dev": "npx serve . -p 3000",
+    "build": "node -e \"import('fs').then(fs=>{fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.cpSync('src','dist/src',{recursive:true});console.log('Build OK')})\"",
+    "preview": "npx serve dist -p 3000"
+  },
+  "keywords": ["frete", "renovar", "audio", "logistica", "calculadora"],
+  "author": "Renovar Tech",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.56.0",
+    "serve": "^14.2.0"
+  }
+}
