@@ -4,7 +4,7 @@
   "description": "App de frete para Renovar Tech - calculo de envio de equipamentos de audio premium",
   "type": "module",
   "scripts": {
-    "test": "node src/frete-calculator.test.js",
+    "test": "node src/frete-calculator.test.js && node --test testes/abertura.test.js",
     "lint": "eslint src/",
     "dev": "npx serve . -p 3000",
     "build": "node -e \"import('fs').then(fs=>{fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.cpSync('src','dist/src',{recursive:true});console.log('Build OK')})\"",
